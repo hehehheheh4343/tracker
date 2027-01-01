@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voxel Striker — Project Tracker</title>
+<style>
+  :root{--bg:#12151c;--panel:#1b2029;--line:#2c3340;--txt:#e8edf5;--dim:#8a94a6;--acc:#f28c28;--ok:#2e9e5b;--bad:#c0392b;--warn:#d9a441}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:1240px;margin:0 auto;padding:18px}
+  h1{font-size:20px;margin:0 0 4px}
+  h2{font-size:16px;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .sub{color:var(--dim);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card.danger{border-color:#c0392b}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+  .ok{color:var(--ok);border-color:var(--ok)}
+  .bad{color:var(--bad);border-color:var(--bad)}
+  .warn{color:var(--warn);border-color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+  th{color:var(--dim);font-weight:600}
+  ul{margin:6px 0 0 18px;padding:0}
+  li{margin:4px 0}
+  .chkrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+  .chkrow input[type=checkbox]{margin-top:3px;accent-color:var(--acc)}
+  .chkrow .txt{flex:1}
+  .done .txt{text-decoration:line-through;color:var(--dim)}
+  .copybtn{background:#0e1218;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;white-space:nowrap}
+  .copybtn:hover{color:var(--txt);border-color:var(--acc)}
+  .copybtn.ok{color:var(--ok);border-color:var(--ok)}
+  .note{color:var(--dim);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Voxel Striker — Project Tracker</h1>
+  <p class="sub">Handoff v7 · #5 Audio done · #6 Controls/HUD/lock-on/locked weapons done · A-10 hole + SLOW-MO label fixed · Next: #7 Camera lock on map regen · v8 is a partial summary (check v7 for full detail).</p>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>Chat Ground Rules</h2>
+    <ul>
+      <li><b>1.</b> No glazing/praise padding — straight assessment, no hype.</li>
+      <li><b>2.</b> Always self-check prompts for bugs/contradictions/impossible steps; ask if unclear instead of assuming.</li>
+      <li><b>3.</b> Full-detail prompts; don't force compacting if detail is needed to avoid bugs.</li>
+      <li><b>4.</b> Ask before updating the tracker after any new suggestion/update.</li>
+      <li><b>5.</b> Expand ideas when they come up, still under rules 1, 2, 4.</li>
+      <li><b>6.</b> Bad ideas don't get tracked — explain why, park/scope down, don't update tracker unless accepted.</li>
+      <li><b>7.</b> Ideas process: park first, tell user if/where it could slot in, ask before merging or updating tracker.</li>
+      <li><b>8.</b> Studio session only gets the latest handoff; it must ask if any detail is missing.</li>
+    </ul>
+  </div>
+
+  <div class="card danger" style="margin-bottom:14px">
+    <h2 style="color:#e05a4e">GUARDRAILS — DO NOT DO (unless user explicitly overrides in a single task)</h2>
+    <ul>
+      <li><b>No mass rewrite / 'remodel everything / 10x cooler / change core loop' prompts.</b> Break big changes into single-item prompts with backups.</li>
+      <li><b>Do NOT change locked rules without asking first:</b> payouts (land 100% +25%, bail 20%, crash 0%), XP = scrap 1:1 running totals (Lv20 = 70,000), jet levelReq gates, weapon soft gates, hangar strip rule, per-jet upgrades/loadouts, pylon pair choice, jet prices, entry points (SHOP stall = cosmetics only; JET SHOP canopy = buy/equip; white hangar = loadout), Supply AC-130 = Z twice no guns.</li>
+      <li><b>Do NOT change city density, building spawn rate/count, block grid, main road grid, elevated highway deck routes, or the 8 fixed tunnel portals</b> — only exit/ramp geometry and landmark/prop reworks inside existing lots (plus small local SHOP apron widen + cliff step-back).</li>
+      <li><b>Do NOT touch SkyWar / CL-1201 / Angels of Death</b> (removed/ignored for main game).</li>
+      <li><b>Do NOT build parked features before main queue is done:</b> Split-City PvB/PvE, Supply Convoy/AA/Ammo Cascade, Gas Tower, Daily quests, full chain reactions, Helicopters + ground AA/enemy helis, Scrap ×10 inflation, B-2 Spirit, Classes/Traits, Tanks, Trains, Boss/Ace jet, Late-game Enemy Squadron, Mixed bomb loadout, Jet model smoothing + bomb mounts, Gun tracers, Mobile port.</li>
+      <li><b>Do NOT guess/invent asset IDs, upgrade deltas, or thresholds.</b> If data is missing/ambiguous, STOP and ask.</li>
+      <li><b>Impact-only bombs must NOT use old delayed fuse path.</b> Landmark explosions use ServerStorage.ExplodeAt directly with 0.15–0.3s fuse, once per run, not old iron-bomb path.</li>
+      <li><b>Do NOT leave empty lots or change building count</b> when removing old firehouse/yellow pole props — replace firehouse with updated one, keep base building when removing pole.</li>
+      <li><b>Do NOT remove the Open Hangar button inside Jet Shop UI</b> (only physical SHOP stall lost hangar access).</li>
+    </ul>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Main Queue (do in order)</h2>
+      <div id="mainQueue"></div>
+    </div>
+
+    <div class="card">
+      <h2>Active Bugs / Pending Fixes</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bugBody"></tbody>
+      </table>
+
+      <h2>Current Rules / Decisions (locked)</h2>
+      <ul>
+        <li><b>Jets:</b> scrap + level gate. Lv1 F-5/F-4 · Lv3 F-16 · Lv5 A-10 · Lv7 F-14 · Lv8 Su-25 · Lv10 F-35 · Lv12 MiG-29 · Lv14 F-15.</li>
+        <li><b>Thresholds:</b> XP = scrap 1:1; running total: Lv2 1,500 · Lv3 5,000 · Lv5 11,000 · Lv7 18,500 · Lv8 27,000 · Lv10 36,000 · Lv12 46,000 · Lv14 57,000 · <b>Lv20 70,000</b>.</li>
+        <li><b>Weapon soft gates:</b> Guided Lv3 · Cluster Lv5 · Napalm Lv7 · Bunker Lv8 · future Lv10. Locked weapons show greyed <b>LOCKED — Lv N</b> (not hidden). Cosmetics: no level gate.</li>
+        <li><b>Hangar:</b> strips all weapons on entry; re-pick; empty launch allowed with warning; per-jet upgrades/loadouts; cosmetics shared.</li>
+        <li><b>Pylon pairs:</b> missiles OR rocket pods, all-one-kind allowed.</li>
+        <li><b>Payouts:</b> crash/shot down = 0%; bail = 20%; land = 100% (+25% no enemies).</li>
+        <li><b>Entry points:</b> physical SHOP stall = Cosmetics only; JET SHOP canopy = buy/equip jets (keeps Open Hangar button); white Hangar = loadout room.</li>
+        <li><b>Jet Shop = source of truth</b> for jet stats (Base/Current toggle). Pad hover panel must match Jet Shop Base numbers.</li>
+        <li><b>Bail/ejection rule:</b> on bail, rocket chair launches pilot UPWARD first, chute deploys, camera stays on ejected pilot/chair — never switches back to jet even if jet survives/crashes later.</li>
+        <li><b>Leaderboard:</b> top-right leaderstats column must read <b>Score</b> (not Best).</li>
+        <li><b>Enemy altitude/terrain rule:</b> enemy jets must clamp above map floor and steer around/over mountains — never under map or through terrain.</li>
+        <li><b>Tier names locked:</b> Scout (red), Striker (orange), Seeker (purple). Enemy tags scale small when unlocked, current size when locked.</li>
+        <li><b>Crash rule:</b> ground/building impact = immediate CRASHED (0% payout, no 1–2s survive delay). Fuselage destroyed = instant explosion (no bail window). Wings/tail loss = 2.5s bail window preserved. Control surfaces loss only affects performance. End Screen title: CRASHED (not SHOT DOWN), SHOT DOWN (enemy), BAILED OUT, LANDED.</li>
+        <li><b>Iron bombs:</b> impact-only detonation (no fuse); despawn never beats explosion; no double explosion.</li>
+        <li><b>Count-up cancel:</b> One More Run pressed mid-count snaps to final values; Cancel returns complete numbers; no lingering ticks.</li>
+        <li><b>End Screen:</b> Run Score, Banked Score, Personal Best (NEW BEST chip), Scrap + payout reason, level bar; Personal Best static/snap in #5; no 'Top pilot' line; multi-level chip full jump; Unlocked box max 2 lines newest-first ellipsis.</li>
+        <li><b>New controls (now live after #6):</b> Click gun · Space fires selected ordnance · 1–6/scroll select · B/Backspace bail · F flares · X engines · G gear toggle · T slow-mo · Z supply · C untouched (freecam). C+scroll zooms; zoom resets on C. Weapon cards show new keys.</li>
+        <li><b>HUD (live after #6):</b> Gun stacked above Flares in green; gun removed from selector; selector shows carried ordnance only; Space fires selected only (no eject); empty soft deny. Lock-on rings: big faint ring fixed on-screen (lock range 700), ring marks missile target (closest to nose), green ring rarely seen, hide rings when guided unselected/0 missiles; Heavy flares still decoy.</li>
+        <li><b>Incoming Missile warning:</b> top-center below Score/Timer/Active: INCOMING MISSILE / live countdown e.g. 2.4s / [F] Flares; dark semi-transparent red/black strip, thin border, low profile, clean font, slow pulse ~1.0–1.2s; disappears on impact/evade/flare decoy; no overlap with Score/Timer/Active/End Screen.</li>
+        <li><b>Supply AC-130:</b> Z twice, no guns. Angels of Death removed; CL-1201 ignored.</li>
+        <li><b>A-10 speed:</b> confirmed 3/10 (do not speed up).</li>
+        <li><b>No Factory or HQ/Police exist</b> — do not add.</li>
+        <li><b>NEW LEVEL chip</b> removed with Jet Dealer tab — relocate to Jet Shop/Hangar HUD (#8).</li>
+        <li><b>Shop remodel note:</b> function unchanged (Cosmetics only, no level gate, same prices/equip logic); tutorial copy unchanged but take shop screenshot after #14 if pointing at physical shop.</li>
+        <li><b>Studio note:</b> Saving off in Studio resets to Lv 1 / 0 scrap each session (not a bug); DataStore errors expected.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Parked Ideas (do NOT touch until main queue is done)</h2>
+    <ul>
+      <li><b>Late-game Enemy Squadron</b> — 3 enemy jets late-run group (leader + wingmen; late-run only; no 3x Heavy flare stacking; uses same enemy bomb/missile/weapon mechanics). Depends on enemy altitude/terrain fix + balance pass.</li>
+      <li><b>Classes / Traits</b> (e.g. High Roller: −HP, +% scrap) — XP=scrap means scrap bonus also boosts XP unless split; lower HP interacts with per-part damage/armor upgrades. Low-risk later: per-jet toggle/upgrade instead of new class layer.</li>
+      <li><b>Split-City PvB / PvE mode</b> — player vs bot base, two halves; fixed 8 tunnels + per-run road graph; no PathfindingService.</li>
+      <li><b>Supply Convoy / Deployable AA + Ammo Boxes + Chain Cascade</b> — enemy truck through tunnel, stops near jet, deploys AA + ammo; persistent wrecks; route around wrecks; pathing fixed 8 tunnels + per-run road graph.</li>
+      <li><b>Gas Tower landmark</b> — giant vertical fuel/refinery tower, future chain anchor.</li>
+      <li><b>Daily quests</b> — 3 side-screen quests, UTC daily reset, scrap/XP rewards.</li>
+      <li><b>Chain reaction / explosive props</b> — full AA → ammo → truck → gas station → skyscraper cascade (depth cap 5–6).</li>
+      <li><b>Helicopters + ground AA / enemy helis</b> — separate vehicle class, Lv 15–18 band.</li>
+      <li><b>Tanks + new mode</b> — separate ground vehicle class + whole mode = double scope.</li>
+      <li><b>Trains / armored trains</b> — moving multi-car physics + rails in city gen + mode dependency.</li>
+      <li><b>Scrap ×10 inflation</b> — save migration needed.</li>
+      <li><b>CL-1201 / SkyWar</b> — ignore for main game.</li>
+      <li><b>B-2 Spirit</b> — future jet.</li>
+      <li><b>Boss / Ace enemy jet</b> — single named late-run enemy; park until enemy balance playtest done.</li>
+      <li><b>Ace rewards / jet skin unlock</b> — parked with boss.</li>
+      <li><b>City damage report after run</b> — End Screen already dense.</li>
+      <li><b>Radio/command chatter</b> — audio/UX polish; park with audio/tutorial.</li>
+      <li><b>Off-screen target markers</b> — conflicts with lock-on ring clutter.</li>
+      <li><b>Mixed bomb loadout (S = TBD)</b> — parked.</li>
+      <li><b>Jet model smoothing + bomb mounts</b> — parked.</li>
+      <li><b>Gun tracers</b> — parked.</li>
+      <li><b>Mobile port</b> — parked.</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Reference Pics</h2>
+    <p class="note">23 ref pics saved in user folder (statue avatar refs 1–5, highway dead-end exit bug, yellow pyramid→statue, school, yellow pole props 1–4, radio tower, old firehouse red/yellow, 3-car car store, hospital, 2-car dealership, stadium, updated firehouse reference standard, tree gen bug, city overhead, runway/spawn). Attach only to #13/#14 when relevant.</p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Handoff / Backup Checklist</h2>
+    <ul>
+      <li>Studio session only gets latest handoff; if any detail is missing, tell it to ask.</li>
+      <li>Backups in ServerStorage: <code>Backup_BeforeAudioTune</code> (exists — never overwrite; use _2 for fresh), <code>Backup_BeforeControlAndLockOn</code>, <code>Backup_BeforeA10Holes</code>, <code>Backup_BeforeSlowMoLabel</code>, plus earlier: <code>Backup_BeforeJetShopUI</code>, <code>_BeforeJetShopFollowup</code>, <code>_BeforeUpgradeDataMove</code>, <code>_BeforeUpgradePreviewFix</code>, <code>_BeforeXPScrapSync</code>, <code>_BeforeXPThresholdsRunningTotal</code>, <code>_BeforeStallGearWarn</code>, <code>_BeforeOneMoreRunWarn</code>, <code>_BeforeCountUpCancelFix</code>, <code>_BeforeBombFix</code>.</li>
+      <li>Planned: <code>Backup_BeforeCameraLockFix</code>, <code>_BeforeTitleVisibility</code>, <code>_BeforeCamAndEjection</code>, <code>_BeforeHUDRefitSlowMo</code>, <code>_BeforeTutorial</code>, <code>_BeforeHangarHUD</code>, <code>_BeforeEnvVibrancyLandmarks</code>, <code>_BeforeShopRemodelAndUI</code>, <code>_BeforePadStatsAndA10Fix</code>, <code>_BeforeDevResetSave</code>, <code>_BeforeEnemyAltitudeFix</code>, <code>_BeforeWeaponGateVisibility</code>.</li>
+      <li>Playtest, screenshot, ask what is untested, stop playtest, Ctrl+S, close script tabs.</li>
+      <li>End of day: ask for <b>Handoff v9</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+var RULES_HEADER = "Read Handoff v7 first (v8 is a partial summary — check v7 for full detail; ask if any detail is missing instead of guessing). Follow v4 HOW TO WORK rules: list_roblox_studios before every edit, back up to ServerStorage (check existing backups first; never overwrite — use _2 for fresh), read with GetEditorSource, write with UpdateSourceAsync, compile-check with loadstring, write nothing unless every edit compiles, playtest after, state what is untested, remind me to stop playtest, Ctrl+S, close script tabs.";
+
+var MAIN_QUEUE = [
+  {done:true, title:"Jet Shop UI + Base/Current upgrade toggle", desc:"Done.", prompt:""},
+  {done:true, title:"1. XP = scrap sync + running-total thresholds + multi-level chip + Top pilot", desc:"Done.", prompt:""},
+  {done:true, title:"2. Shop stall Cosmetics only + Gear toggle + Empty-loadout warnings", desc:"Done.", prompt:""},
+  {done:true, title:"3. One More Run warning + verify untested items", desc:"Done/tested.", prompt:""},
+  {done:true, title:"4. Iron bomb fix (IMPACT-ONLY, no fuse)", desc:"Done.", prompt:""},
+  {done:true, title:"5. Audio overhaul + level-up bug + quiet hit dings + shared End Screen count-up clock (PB static)", desc:"Done. Audibility/loudness pending by ear (End Screen tick confirmed too quiet).", prompt:""},
+  {done:true, title:"6. Controls rework + HUD gun/flare stack + Guided lock-on rings + weapon card text + locked weapons visible", desc:"Done per Studio. New controls live, old keys removed; Gun above Flares; selector carried ordnance only; weapon cards new keys; locked weapons show LOCKED — Lv N; lock-on rings hide when guided unselected/0; guided killed live enemy. Untested by hand: B bail (Backspace tested), Heavy flare decoy, no-target fire, empty-weapon deny, ◆ tags by eye, One More Run by hand. Follow-up: lock-on ring nose-anchored, small ring+label inside big ring, green→flashing red→solid red sequence.", prompt:""},
+  {title:"7. Camera lock on map regen bug", desc:"Restore camera + auto-close UI on CharacterAdded/regen. NEXT.", prompt:"TASK: Fix camera lock on map regen / character reset in Voxel Striker.\n"+RULES_HEADER+"\nTrack camera-locking UI; on CharacterAdded/map regen/force-close restore CameraType/Subject, mouse behavior, clear BindToRenderStep; auto-close UI.\nBackup Backup_BeforeCameraLockFix (check exists; _2 if so). State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"8. Titles visible + selectable + NEW LEVEL chip relocation", desc:"Save equippedTitle; show in Hangar HUD / Jet Shop header / End Screen; Settings selector; move NEW LEVEL chip.", prompt:"TASK: Titles visible + selectable + relocate NEW LEVEL chip in Voxel Striker.\n"+RULES_HEADER+"\nSave equippedTitle (default highest unlocked, None allowed); show in Hangar HUD / Jet Shop header / End Screen; Settings Title selector with unlocked + grey locked Lv N. Move NEW LEVEL chip to Jet Shop/Hangar HUD.\nBackup Backup_BeforeTitleVisibility. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"9. End Screen free camera outside panel + Upward rocket ejection + AC-130 crate chute + bail camera lock (pilot) + leaderboard Score rename + crash title & instant fuselage/ground crash", desc:"End Screen orbit only outside panel; bail launches chair UPWARD with rocket boost then chute; crate chute remodel; camera sticks to pilot/chair never jet; leaderboard says Score; ground/building impact = instant CRASHED (no 1-2s survive); fuselage destroyed = instant explosion no bail; wings/tail = 2.5s bail window preserved; End Screen says CRASHED not SHOT DOWN.", prompt:"TASK: #9 — End Screen free camera outside panel + Upward rocket ejection + AC-130 crate chute + bail camera lock (pilot) + leaderboard Score rename + crash title & instant fuselage/ground crash in Voxel Striker.\n"+RULES_HEADER+"\nFIX 1: End Screen camera orbit only when cursor outside panel; inside panel normal UI clicks + no camera move; no gameplay controls re-enabled; all endings; don't break camera restore on regen/UI close.\nFIX 2: Ejection remodel — eject visible chair with short rocket booster burst (flame/exhaust FX + controlled UPWARD/backward impulse away from jet), then deploy parachute canopy above chair/pilot for smooth descent. Keep bail function identical (same key/trigger, ends run, 20% payout, visual-only descent).\nFIX 3: Supply AC-130 crate chute remodel clean canopy+lines+harness; keep Z twice, cooldown, restock, crate landing unchanged.\nFIX 4: Bail camera lock bug — detach from jet immediately and attach to ejected pilot/chair BEFORE any crash/end-run event; once bailed, camera stays on pilot/chair and NEVER switches back to jet even if jet survives/crashes; ignore late jet-crash/end-run camera lock; don't freeze camera; bail payout stays 20%.\nFIX 5: Top-right Roblox leaderboard shows Best — rename leaderstats column/value to Score.\nFIX 6: Crash title + instant crash — ground/building impact = immediate crash/explosion/run end (0% payout, NO 1-2s survival delay); fuselage destroyed = instant explosion/run end (no bail window); wings/tail/control surfaces still give 2.5s bail window when lost mid-air; losing control surfaces only affects performance; End Screen title says CRASHED (not SHOT DOWN), SHOT DOWN (enemy), BAILED OUT, LANDED.\nBackup Backup_BeforeCamAndEjection. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"10. Run Summary HUD (Active enemies) + Refit Last Loadout + Incoming Missile warning redesign", desc:"Active enemies instead of downed; hangar Refit Last Loadout (pre-launch only, no CD, unlocked only); Incoming Missile warning top-center 3-line strip (INCOMING MISSILE / live countdown / [F] Flares), slow pulse, no overlap. (SLOW-MO text banner already removed in #6.)", prompt:"TASK: Add Active enemies HUD + Refit Last Loadout + redesign Incoming Missile warning in Voxel Striker.\n"+RULES_HEADER+"\nREAD: RunHUDClient (top score/timer, missile warning), EnemyJets (active count, missile timing), HangarClient, Racks/JetConfig, FlightHUDClient/WeaponClient flare key.\nFIX 1: show 'Active: N' under top score/timer (always visible, alive enemy jets). No downed counter.\nFIX 2: 'Refit Last Loadout' button in hangar (pre-launch only, no CD, no mid-run). Restores last fitted loadout for current jet using unlocked weapons only, respects pylon rules/count; safe fallback; keep strip-on-entry.\nFIX 3: Incoming Missile warning redesign: top-center below Score/Timer/Active: INCOMING MISSILE / live countdown e.g. 2.4s / [F] Flares; semi-transparent dark red/black strip, thin border, low profile, small clean font, slow pulse ~1.0-1.2s; logic unchanged; disappears on impact/evade/flare decoy; no overlap with Score/Timer/Active/End Screen.\nBackup Backup_BeforeHUDRefitSlowMo. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"11. Tutorial + Help panel", desc:"After #6 controls rework; attach fresh post-#6 screenshots (shop screenshot after #14 if pointing at physical shop). Copy unchanged by shop remodel.", prompt:"TASK: Minimal skippable Tutorial + Help panel in Voxel Striker (after controls rework; attach fresh post-#6 screenshots; if tutorial points at physical shop, take that shot after #14 shop remodel or use placeholder).\n"+RULES_HEADER+"\nSteps: Launch, Flight, Weapons (new keys), Supply AC-130 Z twice, Hangar strip/per-jet rule, Flares/Damage/X engines, Bail vs Land 100%+25%/20%, Score/Scrap/Level + shop vs dealer. Persist TutorialDone, Replay in Settings, ? keybind panel.\nBackup Backup_BeforeTutorial. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"12. Hangar HUD bar polish", desc:"Dark rounded pill bar (Jet + Scrap + Lv/XP + Title); live values; Studio defaults reset so 0/60 isn't a bug.", prompt:"TASK: Polish bland top HUD bar in hangar in Voxel Striker.\n"+RULES_HEADER+"\nDark semi-transparent rounded pill bar: Jet + role, Scrap, Level + orange XP bar + Title; live values; compact single row readable against sky.\nBackup Backup_BeforeHangarHUD. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"13. Environment + Landmarks + Stadium + Trees + Highway Exits + Runway polish", desc:"Full prompt with 20 ref pics + tree note + strict density guardrails.", prompt:"TASK: Environment, City Gen Fixes (Trees + Highway Exits), Landmark Rework + Stadium Remodel, Building Scale, City Vibrancy, Runway Polish in Voxel Striker.\nAttach 20 ref pics + tree/highway screenshot.\n"+RULES_HEADER+"\nGUARDRAILS: no city density/spawn rate/block grid/main road grid/highway routes/8 fixed tunnels changes; no empty lots on removals; spawn (30,205,875) fixed; no FPS drop; no Factory/HQ.\nPART 1: building height +10-15% no clipping highways/tunnels.\nPART 2: remove old firehouse both variants (red/yellow), remove yellow pole props keep base building; pyramid -> Statue Monument (5 avatar refs); dark box + yellow cube -> Power Plant (explodes + sparks on core); rework Hospital, 2-car Dealership (exploding showroom cars), 3-car Car Store (plain, no big explosion), Radio Tower upright, Gas Station (pumps only explode), School (remove giant red roof glow), Stadium (bleacher ring + field markings within lot), Park fine. Explosions via ExplodeAt short fuse 0.15-0.3s once per run, not old iron-bomb path.\nPART 3: trees only valid green lots/parks; highway exits only — add sloped ramps down to ground grid, keep routes + tunnels.\nPART 4: vibrancy (always day, no streetlamp spam; neutral warm base + 10-15% accents; darker asphalt; greener trees; less blue-grey fog).\nPART 5: runway polish (deck vs cliff contrast, edge band, dashes, LAUNCH marking, cliff strata, 2-4 runway beacons, shop stall trim).\nBackup Backup_BeforeEnvVibrancyLandmarks. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"14. Shop apron widen + hangar-style SHOP remodel (paint cans/swatches) + Cosmetics UI revamp", desc:"Widen apron 8-10 studs; remodel SHOP using hangar roof/wall style with paint cans/swatch boards/NPC counter; Cosmetics UI tabs All/Jet Skins/Trails/Blasts, compact rows, BUY/OWNED/EQUIP/EQUIPPED states, dark pill header. Function unchanged (Cosmetics only, no level gate).", prompt:"TASK: Widen the SHOP apron + remodel physical SHOP using hangar roof/wall style + revamp Cosmetics Shop UI in Voxel Striker.\n"+RULES_HEADER+"\nGUARDRAILS: no city density/spawn rate/block grid/main road grid/highway routes/8 fixed tunnels changes; do not move spawn (30,205,875), launch pad, runway center/dashes, jet rings, Jet Shop canopy; no prices/XP/gates/flight/damage/enemies/SkyWar changes; physical SHOP = Cosmetics only (no Jet Dealer/hangar access), keep Shopkeeper NPC.\nPART 1: widen only grey apron where SHOP sits (red-circled area) by ~8-10 studs; step back local cliff face slightly if needed (visual only); keep yellow edge line, deck height, pad, runway center; no falling/clipping.\nPART 2: remodel SHOP in green-box area using white hangar roof/wall material + trim style, open front/counter, Shopkeeper visible, readable SHOP sign, modest warm trim (no giant neon blobs); cosmetics props: paint cans/buckets in accent colours (Gold/Stealth/Toxic/Blue/Pink/Purple), swatch/display panels, small spray nozzle prop; static/solid, modest part count; clear of runway/pad/rings/cliff.\nPART 3: Cosmetics UI: category tabs All/Jet Skins/Trails/Blasts; compact rows with colour swatch, name + type, right-aligned BUY <price scrap> / OWNED / EQUIP / EQUIPPED; dark rounded pill header (COSMETICS + Scrap + Lv/XP); optional Owned-only filter; same colour source as Jet Shop/Hangar; no level gate; same prices/equip logic.\nBackup Backup_BeforeShopRemodelAndUI. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {title:"15. Crash detection playtest (you)", desc:"wing clip, whole block, instant feel? Report real bugs only.", prompt:""},
+  {title:"16. v4 open decisions", desc:"full missiles without unlocks? guided leaving pylons? shop weapon skins? A-10 speed 3/10.", prompt:""},
+  {title:"17. Handoff v9", desc:"backups, untested list, next prompt, updated controls/rules.", prompt:""}
+];
+
+var BUGS = [
+  {bug:"Lock-on follow-up (#6): big ring nose-anchored, small ring + label only inside big ring, green → flashing red → solid red lock sequence; hide rings + label on 0 missiles", status:"Open", prompt:"TASK: Lock-on ring follow-up in Voxel Striker.\n"+RULES_HEADER+"\nMake big ring nose-anchored; show small ring + label only when target inside big ring; lock sequence green (acquiring) → flashing red (locking) → solid red (locked); hide rings + label when 0 guided missiles or guided unselected. Heavy flares decoy unchanged.\nBackup Backup_BeforeLockOnFollowup. State untested."},
+  {bug:"Flight steering cursor (white ring) hyper-sensitive — small mouse move throws it across screen", status:"Open", prompt:"TASK: Fix hyper-sensitive flight steering cursor (white ring) in Voxel Striker.\n"+RULES_HEADER+"\nInspect cursor sensitivity/mapping; reduce so small mouse movements produce small cursor movement; keep C freecam/zoom behavior intact; don't change flight physics or controls beyond cursor sensitivity.\nBackup Backup_BeforeCursorSensitivity. State untested."},
+  {bug:"End Screen count-up tick confirmed too quiet by ear", status:"Open", prompt:"TASK: Raise End Screen count-up tick volume in Voxel Striker.\n"+RULES_HEADER+"\nCount-up tick confirmed too quiet by ear; raise volume/layer so clearly audible; keep one tick per frame shared clock; PB static; no lingering ticks; keep One More Run snap/Cancel behavior.\nBackup Backup_BeforeEndScreenTickVolume. State untested (by ear)."},
+  {bug:"Enemy jets fly under the map and come back up; also fly through mountains/terrain", status:"Open", prompt:"TASK: Fix enemy jets flying under the map and flying through terrain/mountains in Voxel Striker.\n"+RULES_HEADER+"\nREAD EnemyJets + map/terrain height reference. FIX: min altitude clamp above map/city floor; terrain/mountain clearance (steer over/around, don't clip through); out-of-bounds recovery (clamp back above ground/outside rock or clean despawn); do NOT change enemy HP/speed/gun hits/flares/spawn timings/stage logic.\nBackup Backup_BeforeEnemyAltitudeFix. State untested. Remind me to stop playtest, Ctrl+S, close script tabs."},
+  {bug:"Flight pad hover panel sometimes shows wrong jet (F-35 instead of equipped)", status:"Open", prompt:"TASK: Fix flight pad panel showing wrong jet (F-35) instead of equipped jet in Voxel Striker.\n"+RULES_HEADER+"\nBoard must read equipped jet and update on equip/join; fallback equipped or F-5, never hardcoded F-35 unless equipped.\nBackup Backup_BeforePadStatsAndA10Fix. State untested."},
+  {bug:"Flight pad hover panel stats mismatch vs Jet Shop (raw 100/102/70, Rocket Accommodation 4)", status:"Open", prompt:"TASK: Make flight pad panel match Jet Shop Base stats (n/10 Speed/Handling/Health, Gun/Bomb/Rocket multipliers, bombs, special, max rockets 8, total ordnance) in Voxel Striker.\n"+RULES_HEADER+"\nJet Shop Base is source of truth; pull from same JetConfig/helper so values cannot drift.\nBackup Backup_BeforePadStatsAndA10Fix. State untested."},
+  {bug:"Ground/building crash delayed 1-2s + End Screen says SHOT DOWN instead of CRASHED", status:"Bundled #9", prompt:""},
+  {bug:"Level-up audio / hit dings loudness (ear-check) — count-up tick too quiet listed separately", status:"Bundled/Open", prompt:""},
+  {bug:"Camera locks when UI opened during map regen/char reset", status:"Bundled #7", prompt:""},
+  {bug:"Bail camera locks in place if jet crashes right after bail; bail currently falls down instead of launching upward", status:"Bundled #9", prompt:""},
+  {bug:"Top-right leaderboard shows Best instead of Score", status:"Bundled #9", prompt:""},
+  {bug:"Titles invisible after unlock; NEW LEVEL chip removed with Jet Dealer tab", status:"Bundled #8", prompt:""},
+  {bug:"One More Run bypasses empty-loadout pad warning", status:"Done", prompt:""},
+  {bug:"Iron bombs roll/despawn without exploding (old delayed fuse path)", status:"Done", prompt:""},
+  {bug:"End Screen count-up freezes partway if One More Run pressed mid-count then Cancel", status:"Done", prompt:""},
+  {bug:"A-10 model front/nose hole", status:"Done", prompt:""},
+  {bug:"Old SLOW-MO text banner overlaps score/timer", status:"Done", prompt:""},
+  {bug:"Level-locked weapons hidden instead of shown as LOCKED — Lv N", status:"Done", prompt:""},
+  {bug:"Controls rework + HUD gun/flare stack + guided lock-on (base)", status:"Done", prompt:""},
+  {bug:"Verify by hand: B bail, Heavy flare decoy, no-target fire, empty-weapon deny, ◆ tags by eye, One More Run by hand, touch jump, hand-flown landing, landing with enemies alive, pad popup buttons by hand, Leave Empty in hangar, touch controls", status:"Verify later", prompt:""}
+];
+
+function copyText(text, btn){
+  if(!text) return;
+  var fallback = function(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if(!ok) throw new Error("execCommand failed");
+    } catch(e){ alert("Copy failed — select text manually."); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      btn.classList.add("ok");
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("ok"); }, 1200);
+    }).catch(fallback);
+  } else { fallback(); }
+}
+
+var qEl = document.getElementById("mainQueue");
+MAIN_QUEUE.forEach(function(item){
+  var row = document.createElement("div");
+  row.className = "chkrow" + (item.done ? " done" : "");
+  var cb = document.createElement("input");
+  cb.type = "checkbox"; cb.checked = !!item.done;
+  cb.onchange = function(){ row.classList.toggle("done", cb.checked); };
+  var txt = document.createElement("div");
+  txt.className = "txt";
+  txt.innerHTML = "<b>" + item.title + "</b> — " + item.desc;
+  var btn = document.createElement("button");
+  btn.className = "copybtn";
+  btn.textContent = item.prompt ? "Copy Prompt" : (item.done ? "Done" : "No Prompt");
+  btn.disabled = !item.prompt;
+  btn.onclick = function(){ copyText(item.prompt, btn); };
+  row.append(cb, txt, btn);
+  qEl.appendChild(row);
+});
+
+var bugBody = document.getElementById("bugBody");
+BUGS.forEach(function(b){
+  var tr = document.createElement("tr");
+  var cls = b.status === "Open" ? "bad" : (b.status === "Done" ? "ok" : "warn");
+  tr.innerHTML = "<td>" + b.bug + "</td><td><span class='pill " + cls + "'>" + b.status + "</span></td>";
+  var tdBtn = document.createElement("td");
+  var btn = document.createElement("button");
+  btn.className = "copybtn";
+  btn.textContent = b.prompt ? "Copy Prompt" : "—";
+  btn.disabled = !b.prompt;
+  btn.onclick = function(){ copyText(b.prompt, btn); };
+  tdBtn.appendChild(btn); tr.appendChild(tdBtn);
+  bugBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
